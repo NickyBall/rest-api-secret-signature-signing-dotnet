@@ -1,0 +1,93 @@
+{
+  "info": {
+    "name": "Signature Security API",
+    "description": "API with HMAC-SHA256 signature authentication",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Create Order",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "const apiKey = pm.environment.get(\"api_key\");",
+              "const secretKey = pm.environment.get(\"secret_key\");",
+              "",
+              "const timestamp = Math.floor(Date.now() / 1000).toString();",
+              "",
+              "const method = pm.request.method;",
+              "const path = pm.request.url.getPath();",
+              "const body = pm.request.body.raw || \"\";",
+              "",
+              "const stringToSign = `${method}\\n${path}\\n${timestamp}\\n${body}`;",
+              "",
+              "console.log(\"String to sign:\", stringToSign);",
+              "",
+              "const signature = CryptoJS.HmacSHA256(stringToSign, secretKey).toString(CryptoJS.enc.Hex);",
+              "",
+              "console.log(\"Timestamp:\", timestamp);",
+              "console.log(\"Signature:\", signature);",
+              "",
+              "pm.request.headers.add({",
+              "    key: \"X-Api-Key\",",
+              "    value: apiKey",
+              "});",
+              "",
+              "pm.request.headers.add({",
+              "    key: \"X-Timestamp\",",
+              "    value: timestamp",
+              "});",
+              "",
+              "pm.request.headers.add({",
+              "    key: \"X-Signature\",",
+              "    value: signature",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productName\": \"Laptop\",\n  \"quantity\": 2,\n  \"price\": 999.99\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/orders",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "orders"
+          ]
+        },
+        "description": "Creates a new order with signature authentication"
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://localhost:5001"
+    },
+    {
+      "key": "api_key",
+      "value": "client-123"
+    },
+    {
+      "key": "secret_key",
+      "value": "your-secret-key-here-change-in-production"
+    }
+  ]
+}
